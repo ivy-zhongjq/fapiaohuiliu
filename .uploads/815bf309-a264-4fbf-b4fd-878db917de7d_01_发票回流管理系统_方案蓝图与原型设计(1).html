@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>财务发票回流管理系统 · 方案蓝图与原型设计（V1.0）</title>
+<style>
+  :root{
+    --blue:#1f4e79; --blue2:#2f6db0; --light:#eef4fa; --line:#d6dee8;
+    --green:#2e7d32; --green-bg:#e8f3e9; --red:#c62828; --red-bg:#fdecea;
+    --orange:#e8820c; --orange-bg:#fff4e5; --gray:#5b6672; --bg:#f5f7fa; --card:#ffffff;
+    --text:#1d2733; --muted:#6b7684;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+  /* 顶部 */
+  header.hero{background:linear-gradient(135deg,#1f4e79 0%,#2f6db0 100%);color:#fff;padding:48px 0 36px}
+  header.hero h1{font-size:28px;margin-bottom:10px}
+  header.hero p{opacity:.92;max-width:820px}
+  .meta-row{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px}
+  .meta-row span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:4px 14px;font-size:13px}
+  /* 导航 */
+  nav.toc{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:50;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+  nav.toc .wrap{display:flex;flex-wrap:wrap;gap:4px;padding-top:10px;padding-bottom:10px}
+  nav.toc a{font-size:13.5px;color:var(--blue);text-decoration:none;padding:6px 12px;border-radius:6px}
+  nav.toc a:hover{background:var(--light)}
+  /* 章节 */
+  section{padding:38px 0 8px}
+  h2{font-size:22px;color:var(--blue);border-left:5px solid var(--blue2);padding-left:12px;margin-bottom:18px}
+  h3{font-size:16.5px;color:var(--blue);margin:22px 0 12px}
+  h4{font-size:14.5px;margin:14px 0 8px}
+  p{margin-bottom:10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin-bottom:18px;box-shadow:0 1px 3px rgba(20,50,80,.06)}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;margin:10px 0}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--light);color:var(--blue);font-weight:600}
+  ul,ol{padding-left:22px;margin-bottom:10px}
+  li{margin-bottom:6px}
+  .tag{display:inline-block;border-radius:5px;padding:1px 8px;font-size:12px;font-weight:600}
+  .t-green{background:var(--green-bg);color:var(--green)}
+  .t-red{background:var(--red-bg);color:var(--red)}
+  .t-orange{background:var(--orange-bg);color:var(--orange)}
+  .t-blue{background:var(--light);color:var(--blue)}
+  /* 架构分层图 */
+  .layer{border:1px solid var(--line);border-radius:10px;margin:10px 0;overflow:hidden}
+  .layer .layer-head{display:flex;align-items:center;gap:10px;padding:10px 16px;font-weight:600;color:#fff}
+  .layer .layer-body{padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px;background:#fff}
+  .layer .box{border:1px dashed var(--blue2);background:var(--light);border-radius:8px;padding:10px 14px;font-size:13px;flex:1;min-width:150px}
+  .layer .box b{display:block;color:var(--blue);margin-bottom:3px}
+  .l1 .layer-head{background:#5b8dbf}.l2 .layer-head{background:#2f6db0}.l3 .layer-head{background:#1f4e79}
+  .l4 .layer-head{background:#356859}.l5 .layer-head{background:#4a5a6a}.l6 .layer-head{background:#7a6a4f}
+  /* 流程步骤 */
+  .lane{border:1px solid var(--line);border-radius:10px;margin:14px 0;overflow:hidden}
+  .lane-title{background:var(--light);padding:10px 16px;font-weight:600;color:var(--blue);border-bottom:1px solid var(--line)}
+  .steps{display:flex;flex-wrap:wrap;align-items:stretch;padding:16px;gap:0}
+  .step{flex:1;min-width:150px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;position:relative}
+  .step .n{display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;text-align:center;line-height:22px;font-size:12px;margin-right:6px}
+  .step b{color:var(--blue)}
+  .arrow{display:flex;align-items:center;justify-content:center;color:var(--blue2);font-size:20px;min-width:26px}
+  .branch{margin-top:10px;padding:10px 14px;background:var(--orange-bg);border-radius:8px;font-size:13px}
+  .branch.red{background:var(--red-bg)}
+  /* 流程图 SVG */
+  .fchart{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px}
+  .fchart text{font-family:inherit}
+  .n-proc rect{fill:#fff;stroke:#2f6db0;stroke-width:1.4}
+  .n-sys rect{fill:#eef4fa;stroke:#2f6db0;stroke-width:1.4}
+  .n-fin rect{fill:#e8f3e9;stroke:#2e7d32;stroke-width:1.4}
+  .n-erp rect{fill:#f0f2f5;stroke:#5b6672;stroke-width:1.4}
+  .n-dec polygon{fill:#fff4e5;stroke:#e8820c;stroke-width:1.4}
+  .n-dec rect{fill:#fff4e5;stroke:#e8820c;stroke-width:1.4}
+  .n-exc rect{fill:#fdecea;stroke:#c62828;stroke-width:1.4}
+  .n-end rect{fill:#1f4e79;stroke:#1f4e79;stroke-width:1.4}
+  .n-txt{font-size:12.5px;fill:#1d2733;text-anchor:middle}
+  .n-end .n-txt{fill:#fff}
+  .n-tag{font-size:10px;fill:#6b7684;text-anchor:start}
+  .conn{stroke:#2f6db0;stroke-width:1.6;fill:none}
+  .conn-red{stroke:#c62828;stroke-width:1.5;fill:none}
+  .clabel{font-size:11px;fill:#e8820c;text-anchor:middle;font-weight:600}
+  .clabel-red{font-size:11px;fill:#c62828;text-anchor:middle;font-weight:600}
+  .flow-legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--gray);margin:8px 2px}
+  .flow-legend span{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:14px;height:14px;border-radius:4px;display:inline-block;border:1.2px solid}
+  .sw.proc{background:#fff;border-color:#2f6db0}.sw.sys{background:#eef4fa;border-color:#2f6db0}
+  .sw.fin{background:#e8f3e9;border-color:#2e7d32}.sw.erp{background:#f0f2f5;border-color:#5b6672}
+  .sw.dec{background:#fff4e5;border-color:#e8820c}.sw.exc{background:#fdecea;border-color:#c62828}
+  /* 状态机 */
+  .state-flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0}
+  .state{border:1px solid var(--blue2);border-radius:20px;padding:5px 13px;font-size:12.5px;background:#fff}
+  .state.s-green{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+  .state.s-red{border-color:var(--red);background:var(--red-bg);color:var(--red)}
+  .state.s-gray{border-color:var(--gray);background:#f0f2f5;color:var(--gray)}
+  /* 原型线框 */
+  .proto{border:1px solid var(--line);border-radius:12px;margin:18px 0;overflow:hidden;background:#fff}
+  .proto-bar{background:#e9eef4;padding:10px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .proto-bar b{color:var(--blue)}
+  .proto-bar span{font-size:12px;color:var(--muted)}
+  .proto-body{padding:16px;display:grid;grid-template-columns:200px 1fr;gap:14px}
+  .proto-side{background:#f7f9fb;border:1px solid var(--line);border-radius:8px;padding:12px}
+  .proto-side .item{font-size:12.5px;padding:7px 10px;border-radius:6px;margin-bottom:4px;color:var(--gray)}
+  .proto-side .item.on{background:var(--light);color:var(--blue);font-weight:600}
+  .proto-main{display:flex;flex-direction:column;gap:12px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .kpi{border:1px solid var(--line);border-radius:8px;padding:12px;background:#fafbfc}
+  .kpi .v{font-size:20px;font-weight:700;color:var(--blue)}
+  .kpi .k{font-size:12px;color:var(--muted)}
+  .wire-table{width:100%;font-size:12.5px}
+  .wire-table th{background:#f0f4f8}
+  .wire-table td{height:32px}
+  .btn{display:inline-block;border:1px solid var(--blue2);color:var(--blue2);border-radius:6px;padding:4px 12px;font-size:12px}
+  .btn.primary{background:var(--blue2);color:#fff}
+  .btn.danger{border-color:var(--red);color:var(--red)}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;font-size:12.5px;color:var(--gray)}
+  .filters .f{border:1px solid var(--line);border-radius:6px;padding:5px 10px;background:#fff}
+  .note{background:var(--light);border-left:4px solid var(--blue2);padding:12px 16px;border-radius:0 8px 8px 0;font-size:13.5px;margin:12px 0}
+  .risk-h{color:var(--red)}
+  .ok{color:var(--green);font-weight:600}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:860px){.proto-body{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+  .ref{font-size:12.5px;color:var(--muted)}
+  .ref a{color:var(--blue2)}
+  footer{padding:30px 0 50px;color:var(--muted);font-size:12.5px}
+  .checklist li{margin-bottom:10px}
+  .checklist li b.q{color:var(--blue)}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>财务发票回流管理系统 · 方案蓝图与原型设计</h1>
+    <p>围绕「预付款催收核销、后付款查重防重、发票线上化回流并自动回写 ERP」三大目标，完成可行性自我论证、总体蓝图、业务流程、数据集成流程与系统原型设计，供评审确认后进入开发阶段。</p>
+    <div class="meta-row">
+      <span>版本：V1.0（含发票小助手设计）</span>
+      <span>编制部门：IT</span>
+      <span>日期：2026-12-19</span>
+      <span>状态：口径已全部确认</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#s1">1. 背景与痛点对策</a>
+    <a href="#s2">2. 可行性论证</a>
+    <a href="#s3">3. 方案蓝图</a>
+    <a href="#s4">4. 业务流程</a>
+    <a href="#s5">5. 数据集成流程</a>
+    <a href="#s6">6. 系统原型设计</a>
+    <a href="#s7">7. 实施计划</a>
+    <a href="#s8">8. 口径确认状态</a>
+    <a href="#s9">附录：政策依据</a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+<!-- ============ 1 背景 ============ -->
+<section id="s1">
+  <h2>1. 项目背景与痛点—对策对照</h2>
+  <div class="card">
+    <h3>1.1 现有付款业务分类</h3>
+    <table>
+      <tr><th>大类</th><th>子类</th><th>业务现状</th></tr>
+      <tr><td rowspan="1"><b>预付款</b><br>（先款后票）</td><td>预付供应商款 / 员工因公借款</td><td>财务先打款，业务事后取得发票再交财务核销；发票回收依赖员工主动。</td></tr>
+      <tr><td rowspan="2"><b>后付款</b><br>（先票后款）</td><td>报销类（员工垫付）</td><td>员工拿回发票报销，存在同一张发票重复报销、纸质打印件反复提交等情况。</td></tr>
+      <tr><td>供应商月结类</td><td>按账期对账后取票入账、安排付款，发票与订单/入库单的匹配依赖人工。</td></tr>
+    </table>
+
+    <h3>1.2 痛点与系统对策映射</h3>
+    <table>
+      <tr><th style="width:26%">现有痛点</th><th style="width:37%">根因分析</th><th>系统对策</th></tr>
+      <tr>
+        <td>① 预付款员工不及时交票核销，挂账长期不清</td>
+        <td>无到期提醒与台账追踪；催收靠财务人工追；未与借款/付款权限挂钩。</td>
+        <td>付款即生成「待收票业务单」，登记责任人与应交票期限；票池自动到票 + 逾期分级催办（升级级数后台可配置：经办人 → 部门负责人 → 更高层级）；账龄看板全程可视。</td>
+      </tr>
+      <tr>
+        <td>② 后付款同一张发票重复报销</td>
+        <td>查重依赖人工翻看历史；纸质打印件可复制；发票状态（在途/已入账/红冲）不可见。</td>
+        <td>建立全公司统一发票池，按发票唯一主键强制查重；提单即校验，在途单据占用锁定，已入账票据二次提交直接拦截；红冲/作废自动预警。</td>
+      </tr>
+      <tr>
+        <td>③ 发票回流被动、效率低，财务手工在 ERP 登记，已付款业务难平账、难管理</td>
+        <td>采集渠道分散（打印件、微信、邮件）；财务被动接收、人工录入；发票与业务单据无关联。</td>
+        <td>多渠道自动归集 + 自动解析验真；发票强制关联到具体业务单（预付/报销/月结）；审核通过后自动回写 ERP 完成核销、入账与凭证生成，全程留痕。</td>
+      </tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 2 可行性论证 ============ -->
+<section id="s2">
+  <h2>2. 可行性自我论证</h2>
+
+  <div class="card">
+    <h3>2.1 论证结论（先行结论）</h3>
+    <div class="note">
+      <b class="ok">结论：方案可行，建议分期建设。</b> 政策合规有明确依据；发票采集、验真查重、ERP 回写均有成熟技术路径与业界成熟范式；业务改动可控（员工仍为「交票」动作，只是转为线上配票）。
+      已明确的对接前提：<b>ERP 为金蝶云星空企业版 V9.1，提供开放 API</b>；报销走泛微 OA（E8）；发票通过已有合作服务商的接口获取。开发前仍需落实：金蝶云星空 API 接口清单与联调、与泛微 OA（E8）报销流程及 SRM/OA 付款流程的对接字段、催收与查重等业务规则口径确认。
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>2.2 政策与合规可行性</h3>
+    <ul>
+      <li><b>发票电子化已是全国既定方向：</b>数电发票已全国推广，与纸质发票具有同等法律效力；企业可登录自有税务数字账户免费查询、下载、导出已取得的数电发票，并可对发票「入账与否」打标识。</li>
+      <li><b>官方验真渠道公开可用：</b>可通过电子发票服务平台或全国增值税发票查验平台免费查验发票信息；电子签名/监制章可通过版式文件阅读器验签。</li>
+      <li><b>电子凭证仅电子归档具备制度依据：</b>按财会〔2020〕6 号要求，只要满足「查验合法真实、传输存储安全可靠且篡改可发现、核算系统能读取元数据并防重复入账、归档符合档案管理规定」四个条件，可仅以电子凭证报销入账归档——本方案的票池留存原件、查重锁定、审计留痕正是对标这四项要求设计。</li>
+      <li><b>数据标准可对接：</b>财政部电子凭证会计数据标准已覆盖数电发票 XML、内嵌 XBRL 的 OFD 等格式，系统可按标准解析发票元数据，为自动入账提供基础。</li>
+    </ul>
+    <p class="ref">依据：国家税务总局公告 2024 年第 11 号《关于推广应用全面数字化电子发票的公告》；财政部会计司等关于增值税电子专用发票电子化管理答问（财会〔2020〕6 号）；《关于推广应用电子凭证会计数据标准的通知》。</p>
+  </div>
+
+  <div class="card">
+    <h3>2.3 技术可行性</h3>
+    <table>
+      <tr><th style="width:20%">能力环节</th><th style="width:42%">可选技术路径</th><th>可行性判断</th></tr>
+      <tr>
+        <td>发票自动归集</td>
+        <td>路径一：签约发票云服务商（航信/百望等，含乐企直连模式）通过授权 API 拉取进项发票与 XML 原件；<br>路径二：RPA 定时登录税务数字账户导出清单与版式文件后解析入库（过渡方案，无需采购服务商）；<br>路径三：员工上传 PDF/OFD/XML/图片，OCR + XML 解析兜底；另支持邮箱、卡包、扫码导入。</td>
+        <td><span class="tag t-green">成熟可行</span> 三条路径可组合：优先自动归集，人工上传兜底。需注意税局并不向企业提供无条件的公开批量推送接口，主动拉取须经服务商授权或 RPA。</td>
+      </tr>
+      <tr>
+        <td>验真与状态校验</td>
+        <td>对接官方查验渠道或由服务商代查验；校验票面要素（购方名称/税号、销方、金额、税额、开票日期）与发票状态（正常、作废、红冲、异常走逃）。</td>
+        <td><span class="tag t-green">成熟可行</span> 查验平台存在频率限制，方案需排队限流 + 服务不可用时降级人工复核并标注「待复验」，不得直接放行。</td>
+      </tr>
+      <tr>
+        <td>查重防重</td>
+        <td>建立全公司发票池，唯一主键约束：传统增值税发票 = 发票代码 + 发票号码；数电票 = 20 位发票号码；铁路/航空等特殊票种按专用规则识别。主键之外用开票日期、价税合计、销方名称做二次比对。</td>
+        <td><span class="tag t-green">成熟可行</span> 查重范围覆盖全公司历史已入账 + 当前在途全部票据；票据被任一在途单据占用即锁定。预付 / 月结类允许一票分次核销多张业务单，但发票与业务单总金额必须对平；报销类一票一报，不允许分次。</td>
+      </tr>
+      <tr>
+        <td>业务关联匹配</td>
+        <td>发票与业务单（预付单/报销单/月结单）按供应商、金额、合同/订单、费用类型自动匹配，匹配不上转人工挂接。</td>
+        <td><span class="tag t-green">可行</span> 自动匹配规则可配置，允许财务人工调整关联关系并留痕。</td>
+      </tr>
+      <tr>
+        <td>ERP 自动回写</td>
+        <td>按 ERP 能力从优到劣：① ERP 开放 API 回写凭证/应付/预付单据；② 中间表/视图交换；③ 数据库连接器写入；④ RPA 界面回写兜底。回写后取回凭证号并对账。</td>
+        <td><span class="tag t-green">已确认 API</span> ERP 为金蝶云星空企业版 V9.1，提供开放 API，优先走 API 回写凭证 / 应付 / 预付单据；回写后取回凭证号并对账，需有回写状态回执、失败重试与人工补偿入口。</td>
+      </tr>
+      <tr>
+        <td>AI 数字员工（发票小助手）</td>
+        <td>复用公司已有本地大模型；意图识别与多轮对话走本地部署；业务数据通过既有 API / 只读接口调取，建议与规则引擎解耦；知识库以制度、操作指引、规则口径为主（RAG）。</td>
+        <td><span class="tag t-green">可行</span> 本地模型满足内网与数据不出域要求；助手只做收集、预填与建议，执行动作仍由规则引擎与人工确认，风险可控。</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>2.4 业务与组织可行性</h3>
+    <ul>
+      <li><b>流程改动小：</b>员工侧动作仍是「把发票交给公司」，只是从打印/发邮件变为在系统里选单配票；财务侧从「逐张录入登记」转为「审核例外与异常处理」，符合减负方向。</li>
+      <li><b>制度配套有通行做法可参照：</b>预付款限期交票、逾期分级升级催收、离校/调岗先清往来，均为成熟的往来款管理规则，可直接嵌入系统流程节点。</li>
+      <li><b>可分期上线、风险可控：</b>先出票池、查重与催收台账解决最痛的两件事；再接流程审批与 ERP 自动回写，每一期都能独立见效。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>2.5 风险识别与应对</h3>
+    <table>
+      <tr><th>风险项</th><th>影响</th><th>应对措施</th><th>等级</th></tr>
+      <tr><td>税局无面向企业的公开批量推送接口，自动到票依赖服务商授权或 RPA</td><td>归集自动化程度受限</td><td>双轨并行：短期 RPA+上传兜底，中期评估发票云直连；接口变化由适配层隔离。</td><td><span class="tag t-orange">中</span></td></tr>
+      <tr><td>查验接口限流或临时不可用</td><td>验真排队、效率下降</td><td>限流排队、异步复验；不可用时降级人工复核并标注待复验，异常票不得放行。</td><td><span class="tag t-orange">中</span></td></tr>
+      <tr><td>ERP 接口封闭、回写能力弱</td><td>自动入账目标打折</td><td>开发前先做 ERP 接口调研；按 API→中间表→连接器→RPA 兜底分级设计；保留人工补录与回写对账。</td><td><span class="tag t-red">高</span></td></tr>
+      <tr><td>纸质票、境外票据、财政票据等非标准票种</td><td>解析与查重规则不统一</td><td>全部票种纳入；非标票种单独定义识别字段与人工录入入口，OCR + 人工兜底</td><td><span class="tag t-orange">中</span></td></tr>
+      <tr><td>发票与费用数据敏感，存在泄露、篡改风险</td><td>合规与资金风险</td><td>按角色分权、原件加密存储、操作审计日志、原件与元数据分离留存、篡改可发现。</td><td><span class="tag t-red">高</span></td></tr>
+      <tr><td>员工不习惯线上交票，配合度低</td><td>回流仍依赖被动催收</td><td>入口极简（上传/取票/扫码）、提醒到位、制度明确逾期后果；先在部门试点再推广。</td><td><span class="tag t-orange">中</span></td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 3 方案蓝图 ============ -->
+<section id="s3">
+  <h2>3. 总体方案蓝图</h2>
+  <div class="card">
+    <h3>3.1 设计目标</h3>
+    <ol>
+      <li><b>应收尽收：</b>发票多渠道自动归集进入统一发票池，不再依赖员工打印发邮件。</li>
+      <li><b>票随业务走：</b>每一张发票都强制关联到具体业务单（预付/报销/月结），业务—发票—凭证可双向追溯。</li>
+      <li><b>先控后付：</b>验真、查重、合规校验前置到提单环节，异常票据不进审批流。</li>
+      <li><b>自动平账：</b>审核通过后自动回写 ERP，完成预付核销、应付入账、凭证生成与状态回传。</li>
+      <li><b>全程可视：</b>预付挂账账龄、在途票据、异常发票、回流率在财务看板一屏掌握。</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>3.2 分层架构图</h3>
+
+    <div class="layer l5">
+      <div class="layer-head">⑤ 展现层 · 角色工作台</div>
+      <div class="layer-body">
+        <div class="box"><b>财务看板</b>回流率、账龄分布、异常预警</div>
+        <div class="box"><b>员工提单台</b>取票配票、进度查询</div>
+        <div class="box"><b>财务审核台</b>验真查重结果、匹配复核、凭证预览</div>
+        <div class="box"><b>催收/预警中心</b>逾期任务、分级催办记录</div>
+        <div class="box"><b>发票小助手</b>会话入口、对话交票、问答与建议</div>
+      </div>
+    </div>
+
+    <div class="layer l3">
+      <div class="layer-head">④ 流程层 · 发票回流流程引擎</div>
+      <div class="layer-body">
+        <div class="box"><b>预付款催收核销流程</b>到期判定、分级催办、核销结清</div>
+        <div class="box"><b>报销配票流程</b>提单—校验—审批—入账锁定</div>
+        <div class="box"><b>月结匹配流程</b>三单匹配、对账复核、应付生成</div>
+        <div class="box"><b>异常处置流程</b>退回补正、人工挂接、红冲跟踪</div>
+      </div>
+    </div>
+
+    <div class="layer l2">
+      <div class="layer-head">③ 发票中台（统一票池）</div>
+      <div class="layer-body">
+        <div class="box"><b>解析识别</b>XML 标准解析 / OFD / PDF / OCR 图片</div>
+        <div class="box"><b>验真验签</b>票面要素比对、状态校验、签章验证</div>
+        <div class="box"><b>查重引擎</b>唯一主键、在途占用、历史比对</div>
+        <div class="box"><b>状态监控</b>作废、红冲、走逃异常动态跟踪</div>
+        <div class="box"><b>原件归档</b>版式文件 + XML 元数据留存，保存不少于 10 年</div>
+        <div class="box"><b>票单关联</b>发票—业务单匹配关系与留痕</div>
+      </div>
+    </div>
+
+    <div class="layer l1">
+      <div class="layer-head">② 集成层 · 内外部系统对接</div>
+      <div class="layer-body">
+        <div class="box"><b>ERP / 核算系统</b>预付、应付、费用凭证回写，凭证号回执</div>
+        <div class="box"><b>报销 / SRM / 采购系统</b>报销单、采购订单、入库单、对账单同步</div>
+        <div class="box"><b>主数据</b>供应商、员工、部门、科目、成本中心同步</div>
+        <div class="box"><b>消息通道</b>待办提醒、催办通知（邮件/IM/站内信）</div>
+      </div>
+    </div>
+
+    <div class="layer l6">
+      <div class="layer-head">① 渠道接入层 · 发票来源</div>
+      <div class="layer-body">
+        <div class="box"><b>税局/服务商</b>税务数字账户、发票云授权 API 自动拉取</div>
+        <div class="box"><b>员工提交</b>网页/移动端上传、扫码、邮箱收件、卡包导入</div>
+        <div class="box"><b>人工兜底</b>手工录入、纸质票扫描 OCR</div>
+      </div>
+    </div>
+
+    <div class="note" style="margin-top:14px">
+      <b>基础支撑（贯穿各层）：</b>系统部署在公司内网 / 本地服务器；组织与角色权限、规则字典配置（交票期限、禁报类目、匹配规则）、操作审计日志；发票原件本地存储 + 异机存储，保存不少于 10 年；数据加密与备份、接口对账与失败重试。
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>3.3 系统边界：两套方案对比（评审后选定）</h3>
+    <table>
+      <tr><th>对比项</th><th>方案一：本系统内置报销提单与审批</th><th>方案二：对接泛微 OA / SRM 既有流程（推荐基线）</th></tr>
+      <tr><td>流程承载</td><td>提单 → 校验 → 审批 → 入账锁定全部在本系统内完成</td><td>报销审批在泛微 OA；供应商预付 / 后付款走 SRM → OA；本系统输出验真、查重与票单匹配结果，供 OA 审批引用</td></tr>
+      <tr><td>员工入口</td><td>统一在本系统提单台办理</td><td>沿用现有 OA 报销入口；发票要素、验真查重结果由本系统带出回写</td></tr>
+      <tr><td>发票池 / 查重 / 匹配</td><td colspan="2">两套方案均由本系统统一承载：全量发票底账、验真查重、票单关联与状态锁定</td></tr>
+      <tr><td>与现有系统关系</td><td>需新建审批流，与 OA / SRM 形成双轨</td><td>复用已完成的订单 — OA 审批付款对接，新增接口量小</td></tr>
+      <tr><td>优点</td><td>流程与票单数据闭环在一套系统，规则配置灵活，后续可统一收口</td><td>不改变员工既有报销习惯，集成风险低、落地快，契合当前现状</td></tr>
+      <tr><td>不足 / 风险</td><td>与 OA 审批并行，存在待办重复；员工推广与培训成本较高</td><td>跨系统跳转；票单状态依赖接口双向同步；审批规则仍在 OA 侧维护</td></tr>
+      <tr><td>适用前提</td><td>OA 报销能力偏弱，或规划后续将报销统一收口到本系统</td><td>现有 OA / SRM 流程稳定、订单与 OA 审批付款对接已完成（当前现状）</td></tr>
+    </table>
+    <div class="note">结合现状（订单与 OA 审批付款对接已完成），<b>方案二落地风险最低，作为本期推荐基线</b>；方案一作为后续统一收口的备选。两套方案的详细流程与接口清单在 P0 阶段输出，评审后最终选定。</div>
+  </div>
+
+  <div class="card">
+    <h3>3.4 角色与职责</h3>
+    <table>
+      <tr><th>角色</th><th>主要职责</th><th>系统内动作</th></tr>
+      <tr><td>业务员工 / 经办人</td><td>及时取得并提交发票，对业务真实性负责</td><td>提单配票、取票上传、响应催办、补正异常</td></tr>
+      <tr><td>部门负责人</td><td>督促本部门欠款清收，参与审批</td><td>审批、接收逾期升级提醒</td></tr>
+      <tr><td>应付 / 费用会计</td><td>发票复核、票单匹配确认、异常处理</td><td>审核台复核、人工挂接、退回、确认入账</td></tr>
+      <tr><td>财务主管</td><td>制度规则维护、异常与权限例外审批、看板监控</td><td>规则配置、例外审批、台账与看板查看</td></tr>
+      <tr><td>系统管理员</td><td>账号权限、接口与主数据维护</td><td>权限、接口、字典配置与日志审计</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>3.5 AI 数字员工：发票小助手</h3>
+    <p><b>定位：</b>「发票小助手」是嵌入统一票池与流程引擎的智能助手，承接自然语言交互、材料收集、要素预填、状态问答与处置建议；不重复建设验真、查重、状态锁定、ERP 回写等确定性能力。大模型复用公司已有的本地大模型，发票要素与对话内容不出内网。</p>
+
+    <h4>能力边界（助手 / 规则引擎 / 人工）</h4>
+    <table>
+      <tr><th style="width:26%">承担方</th><th>职责</th></tr>
+      <tr><td><b>发票小助手</b></td><td>发票材料收集、要素预填、业务单匹配建议、自然语言进度 / 合规问答、审核风险摘要、异常与回写失败解释、催收应答与承诺日期登记、规则配置引导、风险周报草稿</td></tr>
+      <tr><td><b>规则引擎 / 票池中台</b></td><td>验真验签、查重防重、合规校验、在途占用锁定、状态跟踪、ERP 回写与补偿；助手不绕过上述规则</td></tr>
+      <tr><td><b>人工确认</b></td><td>提交提单、审核通过、回写确认等关键动作必须人工确认或由既定规则自动放行；助手给出的建议须可解释、可追溯，会话与建议全程写入审计日志</td></tr>
+    </table>
+
+    <h4>接入渠道</h4>
+    <table>
+      <tr><th>渠道</th><th>用途</th><th>本期范围</th></tr>
+      <tr><td>企业微信机器人</td><td>员工 / 会计在企业微信会话中交票、问答、补交材料；接收临期 / 逾期催办与到票认领提醒</td><td><span class="tag t-green">纳入</span></td></tr>
+      <tr><td>控制台内嵌助手</td><td>各页面会话面板；在发票 / 单据详情侧栏直接唤起，可一键带出当前单据</td><td><span class="tag t-green">纳入</span></td></tr>
+      <tr><td>邮件机器人</td><td>转发邮件取票入池</td><td><span class="tag t-orange">本期不建设</span></td></tr>
+    </table>
+
+    <h4>互动场景清单（一次性纳入规划，随分期落地）</h4>
+    <table>
+      <tr><th style="width:18%">角色</th><th style="width:42%">场景</th><th>助手产出</th></tr>
+      <tr><td rowspan="5">经办人 / 员工</td><td>对话式交票：拍照 / 发 PDF / 转发文件给助手，并说明对应业务</td><td>自动识别票面、匹配最近业务单、预填后复述，确认后生成提单草稿</td></tr>
+      <tr><td>要素预填：口述事由、金额、费用类型、成本中心</td><td>预填报销要素，缺项主动反问补齐</td></tr>
+      <tr><td>进度问答：查询报销到哪一步、还有哪些预付未收票</td><td>回传单据状态、待补材料与应交票期限</td></tr>
+      <tr><td>催收应答：回复票已寄出 / 供应商未开票</td><td>登记承诺回票日期与附件，不自动核销</td></tr>
+      <tr><td>提交前合规自查：能否报销、抬头是否正确</td><td>调用验真 / 查重 / 抬头校验，给出通过或拦截理由</td></tr>
+      <tr><td rowspan="5">应付 / 费用会计</td><td>审核辅助摘要：汇总票面要素、匹配依据、凭证预览与风险点</td><td>给出建议通过 / 退回提示，会计最终拍板</td></tr>
+      <tr><td>异常处置引导：红冲、重复占用、查验失败</td><td>解释原因，列建议动作与历史同类处理参考</td></tr>
+      <tr><td>月结匹配问答：某供应商对账差异</td><td>列三单匹配结果、差异金额与挂起原因</td></tr>
+      <tr><td>账龄 / 回流率自然语言问答</td><td>调用看板数据作答，可下钻到具体单据</td></tr>
+      <tr><td>回写失败解释：ERP 回写失败、对账差异</td><td>列失败原因、重试次数与建议补偿动作</td></tr>
+      <tr><td rowspan="2">财务主管 / 管理员</td><td>规则配置引导：如修改交票期限</td><td>引导进入对应配置项，变更全程留痕</td></tr>
+      <tr><td>风险周报草稿生成</td><td>汇总逾期挂账、异常票、回流率，人工定稿后发布</td></tr>
+      <tr><td rowspan="3">后台主动任务</td><td>到票预审与认领通知</td><td>自动到票后先匹配业务单、入票夹，通知经办人认领；匹配不上转人工挂接</td></tr>
+      <tr><td>对话式分级催办</td><td>按规则主动发起临期 / 逾期提醒，记录应答与承诺日期，升级仍走既定规则</td></tr>
+      <tr><td>归档辅助</td><td>发票 + 业务单 + 凭证打包关联，缺件提示；10 年留存要求不变</td></tr>
+    </table>
+    <div class="note"><b>主动触达：</b>允许发票小助手主动发起临期 / 逾期催办与到票认领提醒；所有主动消息、应答内容与承诺回票日期均登记留痕。场景范围一次性纳入规划，随 P1 → P4 各期落地对应能力，不额外裁剪。</div>
+  </div>
+</section>
+
+<!-- ============ 4 业务流程 ============ -->
+<section id="s4">
+  <h2>4. 业务流程设计</h2>
+
+  <div class="card">
+    <h3>4.1 流程 A：预付款催收与核销（先款后票）</h3>
+    <div class="flow-legend">
+      <span><i class="sw proc"></i>业务/审批</span>
+      <span><i class="sw sys"></i>系统·票池</span>
+      <span><i class="sw fin"></i>财务</span>
+      <span><i class="sw erp"></i>ERP</span>
+      <span><i class="sw dec"></i>判断</span>
+      <span><i class="sw exc"></i>异常/拦截</span>
+    </div>
+    <svg class="fchart" viewBox="0 0 960 760" role="img" aria-label="预付款催收与核销流程图">
+      <defs>
+        <marker id="arrA" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,3 L0,6 Z" fill="#2f6db0"/></marker>
+        <marker id="arrR" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,3 L0,6 Z" fill="#c62828"/></marker>
+      </defs>
+
+      <!-- 主流程节点 -->
+      <g class="n-end"><rect x="240" y="20" width="280" height="46" rx="23"/><text class="n-txt" x="380" y="48">① 业务发起预付款 / 借款申请</text></g>
+      <g class="n-proc"><rect x="240" y="96" width="280" height="46" rx="10"/><text class="n-tag" x="250" y="110">经办人</text><text class="n-txt" x="380" y="126">② 部门 / 领导审批</text></g>
+      <g class="n-erp"><rect x="240" y="172" width="280" height="46" rx="10"/><text class="n-tag" x="250" y="186">ERP</text><text class="n-txt" x="380" y="202">③ 付款，生成预付 / 其他应收挂账</text></g>
+      <g class="n-sys"><rect x="240" y="248" width="280" height="46" rx="10"/><text class="n-tag" x="250" y="262">系统</text><text class="n-txt" x="380" y="278">④ 生成待收票业务单（责任人/期限）</text></g>
+      <g class="n-sys"><rect x="240" y="324" width="280" height="46" rx="10"/><text class="n-tag" x="250" y="338">系统</text><text class="n-txt" x="380" y="354">⑤ 发票归集：自动到票 / 员工上传</text></g>
+      <g class="n-dec"><polygon points="380,392 520,430 380,468 240,430"/><text class="n-txt" x="380" y="426">验真 · 查重 ·</text><text class="n-txt" x="380" y="442">票单匹配通过？</text></g>
+      <g class="n-fin"><rect x="240" y="500" width="280" height="46" rx="10"/><text class="n-tag" x="250" y="514">财务</text><text class="n-txt" x="380" y="530">⑥ 会计复核确认</text></g>
+      <g class="n-erp"><rect x="240" y="576" width="280" height="46" rx="10"/><text class="n-tag" x="250" y="590">ERP</text><text class="n-txt" x="380" y="606">⑦ 回写 ERP：核销预付、生成凭证</text></g>
+      <g class="n-end"><rect x="240" y="652" width="280" height="46" rx="23"/><text class="n-txt" x="380" y="680">⑧ 发票置「已核销」锁定</text></g>
+
+      <!-- 逾期催办支线（右） -->
+      <g class="n-sys"><rect x="640" y="324" width="280" height="46" rx="10"/><text class="n-tag" x="650" y="338">系统</text><text class="n-txt" x="780" y="354">临期提醒经办人交票</text></g>
+      <g class="n-fin"><rect x="640" y="400" width="280" height="46" rx="10"/><text class="n-tag" x="650" y="414">财务</text><text class="n-txt" x="780" y="430">逾期升级：通知部门负责人</text></g>
+      <g class="n-fin"><rect x="640" y="476" width="280" height="46" rx="10"/><text class="n-tag" x="650" y="490">升级</text><text class="n-txt" x="780" y="506">长期未清：按配置级数继续升级</text></g>
+
+      <!-- 异常支线（左） -->
+      <g class="n-exc"><rect x="20" y="500" width="190" height="96" rx="10"/>
+        <text class="n-txt" x="115" y="522" style="font-weight:600">异常支线</text>
+        <text class="n-txt" x="115" y="544" style="font-size:11px">验真不通过 / 重复占用</text>
+        <text class="n-txt" x="115" y="562" style="font-size:11px">匹配不上 → 挂起退回</text>
+        <text class="n-txt" x="115" y="580" style="font-size:11px">红冲作废 → 预警冲回</text>
+      </g>
+
+      <!-- 主流程连线 -->
+      <path class="conn" d="M380,66 L380,96" marker-end="url(#arrA)"/>
+      <path class="conn" d="M380,142 L380,172" marker-end="url(#arrA)"/>
+      <path class="conn" d="M380,218 L380,248" marker-end="url(#arrA)"/>
+      <path class="conn" d="M380,294 L380,324" marker-end="url(#arrA)"/>
+      <path class="conn" d="M380,370 L380,392" marker-end="url(#arrA)"/>
+      <path class="conn" d="M380,468 L380,500" marker-end="url(#arrA)"/>
+      <text class="clabel" x="404" y="488">是</text>
+      <path class="conn" d="M380,546 L380,576" marker-end="url(#arrA)"/>
+      <path class="conn" d="M380,622 L380,652" marker-end="url(#arrA)"/>
+
+      <!-- 判断否 → 异常 -->
+      <path class="conn-red" d="M240,430 L210,430 L210,520" marker-end="url(#arrR)"/>
+      <text class="clabel-red" x="222" y="424">否</text>
+
+      <!-- 逾期支线连线 -->
+      <path class="conn" d="M520,271 L580,271 L580,347 L640,347" marker-end="url(#arrA)"/>
+      <text class="clabel" x="580" y="263">到期未收票</text>
+      <path class="conn" d="M780,370 L780,400" marker-end="url(#arrA)"/>
+      <path class="conn" d="M780,446 L780,476" marker-end="url(#arrA)"/>
+    </svg>
+  </div>
+
+  <div class="card">
+    <h3>4.2 流程 B：报销类后付款（员工垫付）</h3>
+    <svg class="fchart" viewBox="0 0 960 520" role="img" aria-label="报销类后付款流程图">
+      <defs>
+        <marker id="arrB" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,3 L0,6 Z" fill="#2f6db0"/></marker>
+        <marker id="arrRB" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,3 L0,6 Z" fill="#c62828"/></marker>
+      </defs>
+      <g class="n-end"><rect x="240" y="20" width="280" height="46" rx="23"/><text class="n-txt" x="380" y="48">① 员工发起报销（费用类型/成本中心）</text></g>
+      <g class="n-sys"><rect x="240" y="96" width="280" height="46" rx="10"/><text class="n-tag" x="250" y="110">系统</text><text class="n-txt" x="380" y="126">② 取票配票：票夹取票 / 上传票据</text></g>
+      <g class="n-dec"><polygon points="380,172 520,210 380,248 240,210"/><text class="n-txt" x="380" y="206">验真 · 查重 ·</text><text class="n-txt" x="380" y="222">合规校验通过？</text></g>
+      <g class="n-fin"><rect x="240" y="280" width="280" height="46" rx="10"/><text class="n-tag" x="250" y="294">审批/财务</text><text class="n-txt" x="380" y="310">③ 部门审批 → 财务复核</text></g>
+      <g class="n-erp"><rect x="240" y="356" width="280" height="46" rx="10"/><text class="n-tag" x="250" y="370">ERP</text><text class="n-txt" x="380" y="386">④ 回写 ERP：生成凭证并安排付款</text></g>
+      <g class="n-end"><rect x="240" y="432" width="280" height="46" rx="23"/><text class="n-txt" x="380" y="460">⑤ 发票「已入账」锁定，不可再报</text></g>
+
+      <g class="n-exc"><rect x="20" y="280" width="190" height="96" rx="10"/>
+        <text class="n-txt" x="115" y="302" style="font-weight:600">异常 / 拦截</text>
+        <text class="n-txt" x="115" y="324" style="font-size:11px">校验不通过 → 退回补正</text>
+        <text class="n-txt" x="115" y="342" style="font-size:11px">重复票 → 直接拦截</text>
+        <text class="n-txt" x="115" y="360" style="font-size:11px">异常票 → 挂起待复验</text>
+      </g>
+
+      <path class="conn" d="M380,66 L380,96" marker-end="url(#arrB)"/>
+      <path class="conn" d="M380,142 L380,172" marker-end="url(#arrB)"/>
+      <path class="conn" d="M380,248 L380,280" marker-end="url(#arrB)"/>
+      <text class="clabel" x="404" y="268">是</text>
+      <path class="conn-red" d="M240,210 L210,210 L210,300" marker-end="url(#arrRB)"/>
+      <text class="clabel-red" x="222" y="204">否</text>
+      <path class="conn" d="M380,326 L380,356" marker-end="url(#arrB)"/>
+      <path class="conn" d="M380,402 L380,432" marker-end="url(#arrB)"/>
+    </svg>
+  </div>
+
+  <div class="card">
+    <h3>4.3 流程 C：供应商月结类后付款</h3>
+    <svg class="fchart" viewBox="0 0 960 520" role="img" aria-label="供应商月结类后付款流程图">
+      <defs>
+        <marker id="arrC" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,3 L0,6 Z" fill="#2f6db0"/></marker>
+        <marker id="arrRC" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,3 L0,6 Z" fill="#c62828"/></marker>
+      </defs>
+      <g class="n-sys"><rect x="240" y="20" width="280" height="46" rx="10"/><text class="n-tag" x="250" y="34">系统</text><text class="n-txt" x="380" y="50">① 同步订单 / 入库验收 / 对账单</text></g>
+      <g class="n-sys"><rect x="240" y="96" width="280" height="46" rx="10"/><text class="n-tag" x="250" y="110">系统</text><text class="n-txt" x="380" y="126">② 供应商发票归集（自动 / 对账导入）</text></g>
+      <g class="n-dec"><polygon points="380,172 520,210 380,248 240,210"/><text class="n-txt" x="380" y="206">三单匹配 +</text><text class="n-txt" x="380" y="222">验真查重通过？</text></g>
+      <g class="n-fin"><rect x="240" y="280" width="280" height="46" rx="10"/><text class="n-tag" x="250" y="294">财务</text><text class="n-txt" x="380" y="310">③ 会计对账复核（数量/金额/税率）</text></g>
+      <g class="n-erp"><rect x="240" y="356" width="280" height="46" rx="10"/><text class="n-tag" x="250" y="370">ERP</text><text class="n-txt" x="380" y="386">④ 回写 ERP 生成应付，纳入付款计划</text></g>
+      <g class="n-end"><rect x="240" y="432" width="280" height="46" rx="23"/><text class="n-txt" x="380" y="460">⑤ 付款后核销结清</text></g>
+
+      <g class="n-exc"><rect x="20" y="280" width="190" height="96" rx="10"/>
+        <text class="n-txt" x="115" y="302" style="font-weight:600">差异挂起</text>
+        <text class="n-txt" x="115" y="324" style="font-size:11px">数量 / 金额 / 税率不符</text>
+        <text class="n-txt" x="115" y="342" style="font-size:11px">转人工核对处理</text>
+        <text class="n-txt" x="115" y="360" style="font-size:11px">处理后重新匹配</text>
+      </g>
+
+      <path class="conn" d="M380,66 L380,96" marker-end="url(#arrC)"/>
+      <path class="conn" d="M380,142 L380,172" marker-end="url(#arrC)"/>
+      <path class="conn" d="M380,248 L380,280" marker-end="url(#arrC)"/>
+      <text class="clabel" x="404" y="268">是</text>
+      <path class="conn-red" d="M240,210 L210,210 L210,300" marker-end="url(#arrRC)"/>
+      <text class="clabel-red" x="222" y="204">否</text>
+      <path class="conn" d="M380,326 L380,356" marker-end="url(#arrC)"/>
+      <path class="conn" d="M380,402 L380,432" marker-end="url(#arrC)"/>
+    </svg>
+  </div>
+
+  <div class="card">
+    <h3>4.4 发票状态机（全流程统一）</h3>
+    <div class="state-flow">
+      <span class="state s-gray">待归集</span><span>→</span>
+      <span class="state">已归集 · 待验真</span><span>→</span>
+      <span class="state s-green">验真通过 · 待配单</span><span>→</span>
+      <span class="state">已配单 · 流程在途</span><span>→</span>
+      <span class="state s-green">已入账 / 已核销（锁定）</span>
+    </div>
+    <div class="state-flow">
+      <span class="state s-red">验真异常（挂起）</span>
+      <span class="state s-red">重复占用（拦截）</span>
+      <span class="state s-red">红冲 / 作废（预警）</span>
+    </div>
+    <table>
+      <tr><th>业务单状态</th><th>状态流转</th></tr>
+      <tr><td>预付款单</td><td>已申请 → 已付款挂账 → 待收票 → 部分收票 → 已核销结清（全程带逾期标记与账龄）</td></tr>
+      <tr><td>报销单</td><td>草稿 → 提交配票 → 审批中 → 待付款 → 已付款入账</td></tr>
+      <tr><td>月结单</td><td>待对账 → 三单匹配中 → 待复核 → 已入账 → 待付款 → 已结清</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 5 数据集成 ============ -->
+<section id="s5">
+  <h2>5. 数据集成流程</h2>
+
+  <div class="card">
+    <h3>5.1 上游数据来源与集成方式</h3>
+    <table>
+      <tr><th>数据源</th><th>获取数据</th><th>集成方式</th><th>频率/触发</th></tr>
+      <tr><td>税务数字账户 / 发票云服务商</td><td>进项发票要素、XML/OFD/PDF 原件、发票状态、用途确认状态</td><td>授权 API 拉取；无 API 时 RPA 定时导出后解析入库</td><td>定时轮询（建议小时级）+ 到票事件推送（如有）</td></tr>
+      <tr><td>查验渠道（官方平台/服务商）</td><td>真伪、票面要素一致性、作废/红冲状态</td><td>接口查验；限流排队，异步复验</td><td>发票归集后即时触发，异常票周期复查</td></tr>
+      <tr><td>ERP / 核算系统</td><td>付款单、预付挂账、报销单、采购订单、入库单、供应商、员工、科目、成本中心</td><td>开放 API / 中间表 / 数据库视图；回写凭证与核销结果</td><td>定时同步 + 单据事件触发；回写后回执对账</td></tr>
+      <tr><td>报销 / SRM / 采购系统</td><td>报销申请、订单、验收单、对账单</td><td>API 或文件导入</td><td>按流程节点同步</td></tr>
+      <tr><td>员工提交渠道</td><td>版式文件、图片、手工录入要素</td><td>系统上传入口、邮箱解析、扫码</td><td>实时</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>5.2 端到端数据流</h3>
+    <svg class="fchart" viewBox="0 0 960 430" role="img" aria-label="端到端数据集成流程图">
+      <defs>
+        <marker id="arrD" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,3 L0,6 Z" fill="#2f6db0"/></marker>
+        <marker id="arrR" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,3 L0,6 Z" fill="#c62828"/></marker>
+      </defs>
+
+      <!-- 上游来源 -->
+      <g class="n-sys"><rect x="40" y="24" width="260" height="54" rx="10"/><text class="n-txt" x="170" y="46">税局 / 发票云服务商</text><text class="n-txt" x="170" y="64" style="font-size:11px">授权 API · RPA 定时导出</text></g>
+      <g class="n-sys"><rect x="350" y="24" width="260" height="54" rx="10"/><text class="n-txt" x="480" y="46">员工提交渠道</text><text class="n-txt" x="480" y="64" style="font-size:11px">上传 · 扫码 · 邮箱 · 卡包</text></g>
+      <g class="n-erp"><rect x="660" y="24" width="260" height="54" rx="10"/><text class="n-txt" x="790" y="46">ERP / SRM / 报销系统</text><text class="n-txt" x="790" y="64" style="font-size:11px">业务单据 · 供应商 · 员工 · 科目</text></g>
+
+      <path class="conn" d="M170,78 L170,110 L120,110 L120,140" marker-end="url(#arrD)"/>
+      <path class="conn" d="M480,78 L480,110 L280,110 L280,140" marker-end="url(#arrD)"/>
+      <path class="conn" d="M790,78 L790,110 L760,110 L760,140" marker-end="url(#arrD)"/>
+
+      <!-- 主流程流水线 -->
+      <g class="n-proc"><rect x="12" y="140" width="120" height="76" rx="10"/><text class="n-txt" x="72" y="168">① 采集</text><text class="n-txt" x="72" y="188" style="font-size:10.5px">入原始区</text><text class="n-txt" x="72" y="204" style="font-size:10.5px">记录来源/时间</text></g>
+      <g class="n-proc"><rect x="148" y="140" width="120" height="76" rx="10"/><text class="n-txt" x="208" y="168">② 解析</text><text class="n-txt" x="208" y="188" style="font-size:10.5px">XML/OFD/PDF</text><text class="n-txt" x="208" y="204" style="font-size:10.5px">OCR · 人工补录</text></g>
+      <g class="n-dec"><rect x="284" y="140" width="120" height="76" rx="10"/><text class="n-txt" x="344" y="168">③ 校验</text><text class="n-txt" x="344" y="188" style="font-size:10.5px">验真 · 查重</text><text class="n-txt" x="344" y="204" style="font-size:10.5px">合规规则</text></g>
+      <g class="n-proc"><rect x="420" y="140" width="120" height="76" rx="10"/><text class="n-txt" x="480" y="168">④ 关联</text><text class="n-txt" x="480" y="188" style="font-size:10.5px">匹配业务单</text><text class="n-txt" x="480" y="204" style="font-size:10.5px">关系留痕</text></g>
+      <g class="n-fin"><rect x="556" y="140" width="120" height="76" rx="10"/><text class="n-txt" x="616" y="168">⑤ 审批复核</text><text class="n-txt" x="616" y="188" style="font-size:10.5px">流程引擎</text><text class="n-txt" x="616" y="204" style="font-size:10.5px">异常退回挂起</text></g>
+      <g class="n-erp"><rect x="692" y="140" width="120" height="76" rx="10"/><text class="n-txt" x="752" y="168">⑥ ERP 回写</text><text class="n-txt" x="752" y="188" style="font-size:10.5px">核销/应付/凭证</text><text class="n-txt" x="752" y="204" style="font-size:10.5px">取回凭证号</text></g>
+      <g class="n-sys"><rect x="828" y="140" width="120" height="76" rx="10"/><text class="n-txt" x="888" y="168">⑦ 归档对账</text><text class="n-txt" x="888" y="188" style="font-size:10.5px">原件+元数据</text><text class="n-txt" x="888" y="204" style="font-size:10.5px">状态锁定</text></g>
+
+      <path class="conn" d="M132,178 L148,178" marker-end="url(#arrD)"/>
+      <path class="conn" d="M268,178 L284,178" marker-end="url(#arrD)"/>
+      <path class="conn" d="M404,178 L420,178" marker-end="url(#arrD)"/>
+      <path class="conn" d="M540,178 L556,178" marker-end="url(#arrD)"/>
+      <path class="conn" d="M676,178 L692,178" marker-end="url(#arrD)"/>
+      <path class="conn" d="M812,178 L828,178" marker-end="url(#arrD)"/>
+
+      <!-- 补偿闭环 -->
+      <g class="n-exc"><rect x="284" y="290" width="392" height="76" rx="10"/>
+        <text class="n-txt" x="480" y="314" style="font-weight:600">回写补偿闭环</text>
+        <text class="n-txt" x="480" y="336" style="font-size:11px">失败自动重试（次数可配）→ 超限转人工补偿</text>
+        <text class="n-txt" x="480" y="354" style="font-size:11px">每日与 ERP 对账，差异生成待办</text>
+      </g>
+      <path class="conn-red" d="M752,216 L752,250 L676,250 L676,310" marker-end="url(#arrR)"/>
+      <path class="conn" d="M676,346 L752,346 L752,216" marker-end="url(#arrD)" stroke-dasharray="5,4"/>
+      <text class="clabel-red" x="720" y="244">回写失败</text>
+      <text class="clabel" x="700" y="340" style="fill:#2f6db0">补偿后重推</text>
+    </svg>
+    <div class="note" style="margin-top:12px">数据流方向：上游单据与票据汇入 → 解析校验 → 关联业务 → 审批复核 → 回写 ERP → 归档锁定；回写异常进入补偿闭环，不影响主流程数据留存。</div>
+  </div>
+
+  <div class="card">
+    <h3>5.3 核心数据对象（数据模型初稿）</h3>
+    <table>
+      <tr><th>数据表</th><th>核心字段</th><th>说明</th></tr>
+      <tr><td><b>发票池 inv_invoice</b></td><td>发票类型、发票代码、发票号码、开票日期、购方名称/税号、销方名称/税号、不含税金额、税额、价税合计、发票状态、验真状态、查重标记、来源渠道、原件文件 ID、XML 元数据、创建时间</td><td>全公司唯一发票底账；发票号码/代码建唯一索引</td></tr>
+      <tr><td><b>业务单 biz_document</b></td><td>单据类型（预付/报销/月结）、业务单号、合同/订单号、供应商 ID、经办人、部门、金额、付款状态、应交票期限、科目、成本中心、ERP 单据号、账龄状态</td><td>与 ERP/报销/SRM 同步的业务载体</td></tr>
+      <tr><td><b>票单关系 inv_biz_rel</b></td><td>关系 ID、发票 ID、业务单 ID、匹配方式（自动/人工）、匹配状态、本次核销金额、累计核销金额、复核人、复核时间</td><td>预付 / 月结类允许一票分次关联多张业务单，累计核销不超过发票总额且需对平；报销类一票一报，不允许分次</td></tr>
+      <tr><td><b>ERP 回写记录 erp_writeback</b></td><td>回写 ID、关系 ID、回写类型（核销/应付/凭证）、ERP 凭证号、回写状态、回执信息、重试次数、时间戳</td><td>回写对账与失败补偿依据</td></tr>
+      <tr><td><b>催收任务 dunning_task</b></td><td>任务 ID、业务单 ID、催办级别、提醒时间、通知渠道、处理状态、升级记录</td><td>预付款逾期分级催办台账</td></tr>
+      <tr><td><b>助手会话 chat_session</b></td><td>会话 ID、参与角色与员工 ID、渠道（企业微信 / 控制台）、关联业务单 ID / 发票 ID、会话状态、创建时间</td><td>发票小助手对话归档，支撑审计追溯</td></tr>
+      <tr><td><b>助手消息 chat_message</b></td><td>消息 ID、会话 ID、发送方（员工 / 助手 / 系统）、文本内容、附件文件 ID、时间戳</td><td>对话与材料留痕；附件归入票夹或单据附件</td></tr>
+      <tr><td><b>助手建议 ai_suggestion</b></td><td>建议 ID、场景、对象类型与对象 ID、建议内容、依据摘要、是否采纳、采纳人、采纳时间</td><td>建议可解释、可追溯；采纳与否回写记录</td></tr>
+      <tr><td><b>回票承诺 dunning_commitment</b></td><td>承诺 ID、催收任务 ID、承诺回票日期、应答内容、登记时间、兑现状态</td><td>催收应答留痕，到期未兑现再次升级</td></tr>
+      <tr><td><b>主数据 synch_master</b></td><td>供应商、员工、部门、科目、成本中心及其 ERP 编码、同步时间</td><td>保证关联与回写口径一致</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>5.4 发票要素 → ERP 凭证映射（示例）</h3>
+    <table>
+      <tr><th>发票要素</th><th>ERP 落点</th><th>备注</th></tr>
+      <tr><td>价税合计</td><td>应付/预付核销金额、报销总额</td><td>与业务单金额差异进入差异处理</td></tr>
+      <tr><td>不含税金额</td><td>费用/资产科目借方</td><td>按费用类型与科目规则映射</td></tr>
+      <tr><td>税额</td><td>进项税额科目（可抵扣时）</td><td>用途确认状态影响是否抵扣</td></tr>
+      <tr><td>销方名称 / 税号</td><td>供应商往来辅助核算</td><td>与主数据供应商匹配</td></tr>
+      <tr><td>业务单、成本中心、经办人</td><td>凭证辅助核算（部门、项目、人员）</td><td>来自业务单同步数据</td></tr>
+      <tr><td>发票号码 / 代码</td><td>凭证附件号、发票登记台账</td><td>便于追溯与防重</td></tr>
+    </table>
+    <div class="note"><b>集成健壮性要求：</b>所有接口调用留日志；回写失败自动重试（次数可配），超限转人工补偿；每日对账任务比对系统状态与 ERP 凭证状态，差异生成待办；接口变更通过适配层隔离，不影响流程层。</div>
+  </div>
+</section>
+
+<!-- ============ 6 原型 ============ -->
+<section id="s6">
+  <h2>6. 系统原型与 UI/UX 设计</h2>
+
+  <div class="card">
+    <h3>6.0 UI/UX 设计规范（高保真）</h3>
+    <p><b>设计定位：</b>面向财务 / 应付会计的 B 端工作台，以高密度数据、清晰状态、低干扰操作为优先；长时盯屏采用带微染的浅色中性底，避免纯白底与框架默认蓝。</p>
+
+    <h4>设计原则</h4>
+    <ul>
+      <li><b>数据优先：</b>首屏呈现指标、待办与台账，不做营销式大图与装饰性卡片墙。</li>
+      <li><b>状态前置：</b>验真、查重、占用、红冲等状态在列表中以标签直接可见，无需点开详情。</li>
+      <li><b>颜色只表达语义：</b>通过 / 预警 / 异常各司其职，不充当身份装饰；全页仅一个品牌强调色。</li>
+      <li><b>密度可控：</b>表格行高、字号、间距按 4px 基准栅格；金额使用等宽数字右对齐，避免列跳动。</li>
+    </ul>
+
+    <h4>色彩令牌</h4>
+    <table>
+      <tr><th>角色</th><th>色值</th><th>用途</th></tr>
+      <tr><td>页面底色</td><td><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:#eef0ec;border:1px solid var(--line)"></span> #EEF0EC</td><td>工作区底，浅鼠尾草灰绿微染</td></tr>
+      <tr><td>卡片 / 面板</td><td><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:#fff;border:1px solid var(--line)"></span> #FFFFFF</td><td>表格、卡片、弹窗底</td></tr>
+      <tr><td>内嵌底色</td><td><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:#f3f5f1;border:1px solid var(--line)"></span> #F3F5F1</td><td>图标底、表头、只读字段、悬停行</td></tr>
+      <tr><td>发丝线</td><td>rgba(20,32,26,.08)</td><td>分隔线、边框，不用硬黑灰</td></tr>
+      <tr><td>主墨色 / 正文 / 弱信息</td><td>#14201A ｜ #3C4A43 ｜ #6D7D74</td><td>标题大字、表格正文、标签与说明文字</td></tr>
+      <tr><td>品牌强调色</td><td><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:#2F6B4F"></span> #2F6B4F</td><td>主按钮、当前导航、关键指标（唯一强调色）</td></tr>
+      <tr><td>伙伴色</td><td><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:#C08A3E"></span> #C08A3E</td><td>第二序列、临期提示，不大面积铺设</td></tr>
+      <tr><td>语义：通过 / 预警 / 异常</td><td><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:#2C7A8C"></span> #2C7A8C　<span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:#B77A16"></span> #B77A16　<span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:#C0453C"></span> #C0453C</td><td>状态标签与预警分级；与品牌绿错开，避免混淆</td></tr>
+    </table>
+
+    <h4>字阶与圆角</h4>
+    <ul>
+      <li><b>字阶：</b>页面标题 17px / 650；KPI 数值 25px / 700；正文 14px；表格与标签 12.5–13px；金额等宽数字（tabular-nums）。</li>
+      <li><b>圆角三档：</b>卡片 12px、控件 8px、标签与按钮胶囊 999px；B 端整体偏小，不使用大圆角。</li>
+    </ul>
+
+    <h4>组件规范</h4>
+    <table>
+      <tr><th>组件</th><th>规范</th></tr>
+      <tr><td>按钮</td><td>主按钮（绿底白字，仅用于当前主操作）、次按钮（描边）、危险按钮（红描边）、表格行内小按钮；同一屏主按钮仅一个。</td></tr>
+      <tr><td>状态标签</td><td>通过 / 唯一 = 青绿底；临期 / 占用 / 待复验 = 琥珀底；红冲 / 异常 / 差异 = 红底；中性状态 = 灰底。浅底配深字，保证对比度。</td></tr>
+      <tr><td>表格</td><td>发丝线分隔、行高 44px、悬停浅底；金额右对齐等宽数字；长文本省略并可在详情查看。</td></tr>
+      <tr><td>筛选条</td><td>状态 chip 可切换 + 检索输入框；选中态用强调色浅底 + 描边。</td></tr>
+      <tr><td>面板 / 弹窗</td><td>白底卡片配单层有色阴影；关键操作居中弹窗 + 遮罩，二次确认后执行。</td></tr>
+    </table>
+
+    <h4>信息架构与交互约定</h4>
+    <ul>
+      <li><b>布局：</b>左侧模块导航（7 个模块）＋ 顶栏（页面标题 / 子标题 / 全局状态入口 / 主操作）＋ 内容区；审核台采用左右双栏（待审列表 ＋ 单据详情与凭证预览）。</li>
+      <li><b>四种列表状态：</b>有数据、空（给出采集 / 筛选出口）、加载（骨架屏，不转圈）、异常（说明原因并提供重试）。</li>
+      <li><b>反馈：</b>提交、审核通过等关键操作走确认弹窗；ERP 回写结果在单据状态与回执中可见；导航切换不刷新页面，筛选与标签切换即时反馈。</li>
+    </ul>
+
+    <div class="note"><b>可交互高保真原型：</b>八个模块（财务看板、统一发票池、预付催收台账、员工提单配票、财务审核台、月结匹配台、预警与配置、发票小助手会话台）均可点击切换，包含指标卡、账龄与状态图表、台账表格、配票表单、审核双栏与凭证预览、三单匹配、预警规则、助手会话面板，以及空 / 加载 / 异常状态与确认弹窗。原型链接见交付卡片；下方低保真线框用于表达信息结构，视觉样式以高保真原型为准。</div>
+  </div>
+
+  <div class="card">
+    <h3>6.1 页面清单（信息架构）</h3>
+    <table>
+      <tr><th>序号</th><th>页面</th><th>使用角色</th><th>核心内容</th></tr>
+      <tr><td>P1</td><td>财务工作台看板</td><td>财务主管/会计</td><td>关键指标、待办、账龄、异常预警</td></tr>
+      <tr><td>P2</td><td>统一发票池</td><td>财务</td><td>发票检索、验真/查重状态、原件预览、关联业务单</td></tr>
+      <tr><td>P3</td><td>预付款催收台账</td><td>财务/部门负责人</td><td>挂账明细、应交票期限、账龄、催办状态与操作</td></tr>
+      <tr><td>P4</td><td>员工提单配票页</td><td>业务员工</td><td>选业务单、取票/上传、校验提示、提交</td></tr>
+      <tr><td>P5</td><td>财务审核台</td><td>会计</td><td>待审列表、发票要素、匹配结果、通过/退回、凭证预览</td></tr>
+      <tr><td>P6</td><td>月结匹配台</td><td>会计</td><td>三单匹配结果、差异标记、对账确认</td></tr>
+      <tr><td>P7</td><td>预警与基础配置</td><td>财务主管/管理员</td><td>异常发票、催办规则、期限、禁报类目、权限</td></tr>
+      <tr><td>P8</td><td>发票小助手会话台</td><td>全员（按角色）</td><td>对话交票与材料收集、要素预填、状态 / 合规问答、审核建议与异常解释、催办应答；企业微信与控制台双通道</td></tr>
+    </table>
+  </div>
+
+  <!-- P1 -->
+  <div class="proto">
+    <div class="proto-bar"><b>P1 · 财务工作台看板</b><span>角色：财务主管 / 应付会计</span></div>
+    <div class="proto-body">
+      <div class="proto-side">
+        <div class="item on">工作台看板</div>
+        <div class="item">统一发票池</div>
+        <div class="item">预付款催收台账</div>
+        <div class="item">报销审核台</div>
+        <div class="item">月结匹配台</div>
+        <div class="item">预警中心</div>
+        <div class="item">基础配置</div>
+      </div>
+      <div class="proto-main">
+        <div class="kpis">
+          <div class="kpi"><div class="v">128</div><div class="k">待收票预付单（笔）</div></div>
+          <div class="kpi"><div class="v">¥86.4万</div><div class="k">逾期挂账金额</div></div>
+          <div class="kpi"><div class="v">23</div><div class="k">在途报销票据</div></div>
+          <div class="kpi"><div class="v">7</div><div class="k">异常/红冲发票</div></div>
+        </div>
+        <table class="wire-table">
+          <tr><th>待办事项</th><th>类型</th><th>金额</th><th>责任人</th><th>时限</th><th>操作</th></tr>
+          <tr><td>预付单 YF-2026-0317 待收票</td><td><span class="tag t-orange">逾期 12 天</span></td><td>¥12,000</td><td>张三</td><td>2026-12-07</td><td><span class="btn">催办</span></td></tr>
+          <tr><td>报销单 BX-0982 待审核</td><td><span class="tag t-blue">审批中</span></td><td>¥3,680</td><td>李四</td><td>—</td><td><span class="btn primary">去审核</span></td></tr>
+          <tr><td>发票 2431*** 状态异常</td><td><span class="tag t-red">红冲预警</span></td><td>¥5,200</td><td>—</td><td>—</td><td><span class="btn danger">查看</span></td></tr>
+        </table>
+        <div class="filters">
+          <span class="f">账龄分布：30 天内 / 30–90 天 / 90 天以上</span>
+          <span class="f">本月发票回流率：92%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- P2 -->
+  <div class="proto">
+    <div class="proto-bar"><b>P2 · 统一发票池</b><span>角色：财务</span></div>
+    <div class="proto-body">
+      <div class="proto-side">
+        <div class="item">工作台看板</div>
+        <div class="item on">统一发票池</div>
+        <div class="item">预付款催收台账</div>
+        <div class="item">报销审核台</div>
+        <div class="item">月结匹配台</div>
+        <div class="item">预警中心</div>
+      </div>
+      <div class="proto-main">
+        <div class="filters">
+          <span class="f">发票号码/代码</span><span class="f">销方名称</span><span class="f">开票日期</span>
+          <span class="f">状态：全部/待验真/正常/异常/已入账</span><span class="f">查重：正常/重复占用</span>
+          <span class="btn primary">查询</span>
+        </div>
+        <table class="wire-table">
+          <tr><th>发票号码</th><th>销方</th><th>价税合计</th><th>开票日期</th><th>验真</th><th>查重</th><th>关联业务单</th><th>操作</th></tr>
+          <tr><td>2431 0000 1234</td><td>甲科技有限公司</td><td>¥5,200.00</td><td>2026-12-10</td><td><span class="tag t-green">通过</span></td><td><span class="tag t-green">唯一</span></td><td>YF-2026-0317</td><td><span class="btn">预览原件</span></td></tr>
+          <tr><td>04418 00921</td><td>乙商贸行</td><td>¥1,360.00</td><td>2026-12-11</td><td><span class="tag t-green">通过</span></td><td><span class="tag t-red">已被 BX-0982 占用</span></td><td>BX-0982（在途）</td><td><span class="btn">查看</span></td></tr>
+          <tr><td>2431 0000 1187</td><td>丙服务中心</td><td>¥8,800.00</td><td>2026-12-08</td><td><span class="tag t-red">红冲</span></td><td><span class="tag t-green">唯一</span></td><td>—</td><td><span class="btn danger">异常处理</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- P3 -->
+  <div class="proto">
+    <div class="proto-bar"><b>P3 · 预付款催收台账</b><span>角色：财务 / 部门负责人</span></div>
+    <div class="proto-body">
+      <div class="proto-side">
+        <div class="item">工作台看板</div>
+        <div class="item">统一发票池</div>
+        <div class="item on">预付款催收台账</div>
+        <div class="item">报销审核台</div>
+        <div class="item">月结匹配台</div>
+      </div>
+      <div class="proto-main">
+        <div class="filters">
+          <span class="f">责任人</span><span class="f">部门</span><span class="f">账龄：全部/临期/逾期/长期挂账</span><span class="f">供应商</span>
+        </div>
+        <table class="wire-table">
+          <tr><th>业务单号</th><th>供应商/事由</th><th>预付金额</th><th>付款日期</th><th>应交票期限</th><th>账龄</th><th>催办状态</th><th>操作</th></tr>
+          <tr><td>YF-2026-0317</td><td>甲科技 / 设备采购</td><td>¥12,000</td><td>2026-11-07</td><td>2026-12-07</td><td><span class="tag t-red">逾期 12 天</span></td><td>已通知经办人</td><td><span class="btn">升级催办</span></td></tr>
+          <tr><td>YF-2026-0302</td><td>丁律所 / 法律顾问</td><td>¥30,000</td><td>2026-11-20</td><td>2026-12-20</td><td><span class="tag t-orange">临期 1 天</span></td><td>待提醒</td><td><span class="btn">催办</span></td></tr>
+          <tr><td>YF-2026-0288</td><td>戊广告 / 服务外包</td><td>¥6,500</td><td>2026-10-15</td><td>2026-11-15</td><td><span class="tag t-red">逾期 34 天</span></td><td>已升级部门负责人</td><td><span class="btn">继续升级</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- P4 -->
+  <div class="proto">
+    <div class="proto-bar"><b>P4 · 员工提单配票页</b><span>角色：业务员工</span></div>
+    <div class="proto-body">
+      <div class="proto-side">
+        <div class="item on">我要交票 / 报销</div>
+        <div class="item">我的票夹</div>
+        <div class="item">我的单据进度</div>
+      </div>
+      <div class="proto-main">
+        <table class="wire-table">
+          <tr><th>选择业务单</th><td>YF-2026-0317 ｜ 甲科技有限公司 ｜ 预付 ¥12,000 ｜ 设备采购</td></tr>
+          <tr><th>费用类型 / 成本中心</th><td>［设备购置］ ［研发一部］</td></tr>
+        </table>
+        <div class="filters">
+          <span class="btn primary">从票夹取票</span><span class="btn">上传 PDF/OFD/XML/图片</span><span class="btn">扫码开票</span>
+        </div>
+        <table class="wire-table">
+          <tr><th>发票号码</th><th>销方</th><th>价税合计</th><th>验真</th><th>查重</th><th>提示</th></tr>
+          <tr><td>2431 0000 1234</td><td>甲科技有限公司</td><td>¥12,000.00</td><td><span class="tag t-green">通过</span></td><td><span class="tag t-green">未重复</span></td><td>匹配到预付单，金额一致</td></tr>
+        </table>
+        <div class="branch" style="background:var(--green-bg)"><b>校验结果：</b>验真通过、查重通过、抬头税号无误，可提交审批。</div>
+        <div><span class="btn primary">提交</span> <span class="btn">保存草稿</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- P5 -->
+  <div class="proto">
+    <div class="proto-bar"><b>P5 · 财务审核台</b><span>角色：应付 / 费用会计</span></div>
+    <div class="proto-body">
+      <div class="proto-side">
+        <div class="item">工作台看板</div>
+        <div class="item">统一发票池</div>
+        <div class="item on">报销/预付审核台</div>
+        <div class="item">月结匹配台</div>
+      </div>
+      <div class="proto-main">
+        <div class="filters"><span class="f">待审核 12</span><span class="f">本部门</span><span class="f">金额区间</span></div>
+        <table class="wire-table">
+          <tr><th>报销单 BX-0982</th><th>经办人：李四</th><th>部门：市场部</th><th>金额：¥3,680.00</th></tr>
+          <tr><td>发票要素</td><td colspan="3">发票号 04418 00921 ｜ 销方 乙商贸行 ｜ 不含税 ¥3,265.49 ｜ 税额 ¥414.51 ｜ 验真通过 ｜ 查重唯一</td></tr>
+          <tr><td>匹配结果</td><td colspan="3">费用类型：业务招待费 ｜ 成本中心：市场部 ｜ 科目映射：6602-业务招待费</td></tr>
+          <tr><td>凭证预览</td><td colspan="3">借：管理费用-业务招待费 ¥3,265.49 / 进项税额 ¥414.51　贷：应付职工报销款 ¥3,680.00</td></tr>
+        </table>
+        <div><span class="btn primary">审核通过并回写 ERP</span> <span class="btn danger">退回补正</span> <span class="btn">人工调整关联</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- P6 -->
+  <div class="proto">
+    <div class="proto-bar"><b>P6 · 月结匹配台（三单匹配）</b><span>角色：应付会计</span></div>
+    <div class="proto-body">
+      <div class="proto-side">
+        <div class="item">工作台看板</div>
+        <div class="item">统一发票池</div>
+        <div class="item">报销审核台</div>
+        <div class="item on">月结匹配台</div>
+      </div>
+      <div class="proto-main">
+        <table class="wire-table">
+          <tr><th>发票</th><th>采购订单 PO</th><th>入库单</th><th>金额匹配</th><th>数量匹配</th><th>状态</th><th>操作</th></tr>
+          <tr><td>INV-7712 ¥26,000</td><td>PO-5520</td><td>RK-8831</td><td><span class="tag t-green">一致</span></td><td><span class="tag t-green">一致</span></td><td><span class="tag t-green">匹配通过</span></td><td><span class="btn primary">确认入账</span></td></tr>
+          <tr><td>INV-7709 ¥9,800</td><td>PO-5517</td><td>RK-8826</td><td><span class="tag t-red">差 ¥300</span></td><td><span class="tag t-green">一致</span></td><td><span class="tag t-orange">差异挂起</span></td><td><span class="btn">处理差异</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- P7 -->
+  <div class="proto">
+    <div class="proto-bar"><b>P7 · 预警中心与基础配置</b><span>角色：财务主管 / 系统管理员</span></div>
+    <div class="proto-body">
+      <div class="proto-side">
+        <div class="item on">预警中心</div>
+        <div class="item">催办规则配置</div>
+        <div class="item">合规规则配置</div>
+        <div class="item">权限与主数据</div>
+      </div>
+      <div class="proto-main">
+        <table class="wire-table">
+          <tr><th>规则项</th><th>配置示例</th></tr>
+          <tr><td>预付款应交票期限</td><td>付款后半个月内（默认 15 天，后台可配置）</td></tr>
+          <tr><td>催办分级</td><td>临期提醒经办人 → 逾期通知部门负责人 → 按后台配置的升级级数继续升级；本期不做冻结新借款 / 预付</td></tr>
+          <tr><td>查重规则</td><td>历史已入账 + 在途票据全量查重；预付/月结可分次核销且总额对平；报销类一票一报</td></tr>
+          <tr><td>合规校验</td><td>购方必须为本公司抬头与税号；禁报类目黑名单；连号发票提示</td></tr>
+          <tr><td>预警类型</td><td>红冲、作废、销方走逃、重复占用、查验失败、回写失败</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- P8 -->
+  <div class="proto">
+    <div class="proto-bar"><b>P8 · 发票小助手会话台</b><span>角色：全员（按角色呈现不同能力）</span></div>
+    <div class="proto-body">
+      <div class="proto-side">
+        <div class="item on">发票小助手</div>
+        <div class="item">我的票夹</div>
+        <div class="item">我的单据进度</div>
+      </div>
+      <div class="proto-main">
+        <table class="wire-table">
+          <tr><th>会话渠道</th><td>企业微信机器人 / 控制台内嵌助手（双通道会话互通）</td></tr>
+          <tr><th>当前关联</th><td>预付单 YF-2026-0317 ｜ 甲科技有限公司 ｜ ¥12,000.00</td></tr>
+        </table>
+        <div class="branch" style="background:var(--green-bg)"><b>助手：</b>已收到发票 2431 0000 1234，验真通过、查重唯一，抬头税号无误，匹配到该预付单且金额一致，是否生成提单草稿？</div>
+        <table class="wire-table">
+          <tr><th>消息</th><th>发送方</th><th>附件 / 依据</th><th>时间</th></tr>
+          <tr><td>这张发票对应上次设备采购的预付</td><td>经办人</td><td>PDF 发票 1 份</td><td>12-19 10:21</td></tr>
+          <tr><td>建议匹配预付单 YF-2026-0317，金额 ¥12,000.00 一致</td><td><span class="tag t-blue">小助手</span></td><td>匹配依据：供应商 + 金额 + 事由</td><td>12-19 10:21</td></tr>
+          <tr><td>好的，生成草稿，我再核对提交</td><td>经办人</td><td>—</td><td>12-19 10:22</td></tr>
+        </table>
+        <div class="filters">
+          <span class="btn primary">生成提单草稿</span><span class="btn">补交材料</span><span class="btn">查询单据进度</span><span class="btn">提交前合规自查</span>
+        </div>
+        <div class="note" style="margin-top:10px">助手仅收集材料、预填要素与给出建议；草稿提交、审核通过等动作仍需人工确认，会话与建议全程留审计日志。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7 实施计划 ============ -->
+<section id="s7">
+  <h2>7. 分期实施计划（建议）</h2>
+  <div class="card">
+    <table>
+      <tr><th>阶段</th><th>内容</th><th>交付成果</th><th>参考周期</th></tr>
+      <tr><td><b>P0 调研确认</b></td><td>金蝶云星空 API 与合作商取票接口清单及联调；泛微 OA / SRM 对接字段梳理；系统边界两套方案对比；催办升级级数规则确认；主数据梳理</td><td>接口清单、对接字段表、边界方案对比、规则口径确认单</td><td>约 2 周</td></tr>
+      <tr><td><b>P1 票池与基础台账</b></td><td>发票多渠道采集、解析、验真、查重；发票池；预付款催收台账；员工上传取票入口</td><td>发票池、查重能力、催收台账、员工提单基础版</td><td>约 4–6 周</td></tr>
+      <tr><td><b>P2 流程与审核</b></td><td>报销/预付/月结流程引擎、审批与审核台、分级催办与消息通知、异常退回</td><td>三条业务流程上线、审核台、预警中心</td><td>约 4 周</td></tr>
+      <tr><td><b>P3 集成与自动回写</b></td><td>ERP 主数据同步、凭证/核销回写、回写对账与补偿；月结三单匹配；管理看板</td><td>ERP 自动回写、三单匹配、财务看板</td><td>约 4 周</td></tr>
+      <tr><td><b>P4 试运行与优化</b></td><td>试点部门运行；导入 2026 年起已入账发票建立查重底账；制度发布、培训、迭代优化</td><td>试运行报告、操作制度、正式上线</td><td>约 2–3 周</td></tr>
+    </table>
+    <div class="note">周期为初步估算，将在 P0 调研后结合 ERP 实际接口与人力投入修订。发票小助手的全部互动场景已一次性纳入规划，按各期模块携带对应助手能力：P1 落地材料收集、状态与合规问答；P2 落地对话式提单预填与审核辅助建议；P3 落地主动催办对话、回写异常解释与归档辅助；P4 落地风险周报与自然语言报表优化。</div>
+  </div>
+</section>
+
+<!-- ============ 8 待确认 ============ -->
+<section id="s8">
+  <h2>8. 口径确认状态</h2>
+  <div class="card checklist">
+    <h3>已确认口径（2026-12-19）</h3>
+    <ol>
+      <li><span class="tag t-green">已确认</span> <b class="q">ERP 与流程对接：</b>ERP 为金蝶云星空企业版 V9.1，可提供 API；报销走泛微 OA（E8）报销流程；供应商预付款与后付款均通过 SRM 对接 OA 流程，目前已完成订单与 OA 审批付款的对接。本系统对接上述既有流程，不重复内置报销审批。</li>
+      <li><span class="tag t-green">已确认</span> <b class="q">发票采集渠道：</b>已有合作服务商，通过对方接口获取电子发票信息（票面要素与原件）。</li>
+      <li><span class="tag t-green">已确认</span> <b class="q">预付催收规则：</b>一般为付款后半个月内交票；交票期限与逾期升级级数均在系统后台可配置。本期不设置冻结新借款 / 预付的管控动作，不涉及冻结触发阈值与适用范围。</li>
+      <li><span class="tag t-green">已确认</span> <b class="q">查重口径：</b>查重范围覆盖全公司历史已入账票据与当前在途全部票据。允许同一张发票分次核销多张业务单，但发票与业务单总金额必须对得上；报销类不允许分次核销，一张发票只能对应一笔报销。</li>
+      <li><span class="tag t-green">已确认</span> <b class="q">系统边界：</b>两套方案均输出对比后再选定——方案一，本系统内置报销提单与审批；方案二，对接泛微 OA 报销流程与 SRM / OA 付款流程，本系统聚焦发票池、验真查重与票单匹配（详见 3.3 对比）。</li>
+      <li><span class="tag t-green">已确认</span> <b class="q">电子档案：</b>暂时没有电子会计档案系统需要对接；发票原件归档保存期限至少 10 年；存储方式为本地存储 + 异机存储。</li>
+      <li><span class="tag t-green">已确认</span> <b class="q">部署方式：</b>系统部署在公司内网 / 本地服务器。</li>
+      <li><span class="tag t-green">已确认</span> <b class="q">历史数据：</b>从 2026 年开始导入已入账发票，建立查重底账。</li>
+      <li><span class="tag t-green">已确认</span> <b class="q">票种范围：</b>全部票种纳入，含增值税专用 / 普通发票、数电票、火车票、飞机行程单、财政票据、境外票据等。</li>
+      <li><span class="tag t-green">已确认</span> <b class="q">AI 数字员工「发票小助手」：</b>接入渠道为企业微信机器人 + 控制台内嵌助手，本期不建设邮件机器人；大模型使用公司已有本地大模型，发票与对话数据不出内网；规划场景一次性纳入；允许主动发起临期 / 逾期催办与到票认领提醒。执行边界：助手只做材料收集、要素预填与建议，提交、审核通过、回写等关键动作必须人工确认或由规则自动放行，全程留审计日志。</li>
+    </ol>
+    <h3>仍待确认</h3>
+    <div class="note">无未决事项。全部业务口径已确认，可进入数据库设计与接口规格阶段。</div>
+    <div class="note" style="margin-top:16px">全部业务口径已确认，可进入开发：先输出数据库设计与接口规格，再按 P1 → P4 分期编码实现。</div>
+  </div>
+</section>
+
+<!-- ============ 附录 ============ -->
+<section id="s9">
+  <h2>附录：主要政策与参考依据</h2>
+  <div class="card ref">
+    <ul>
+      <li>国家税务总局公告 2024 年第 11 号《关于推广应用全面数字化电子发票的公告》——数电票法律效力、税务数字账户查询下载导出、入账标识、官方查验渠道。<a href="https://fgk.chinatax.gov.cn/zcfgk/c100012/c5236067/content.html">政策法规库链接</a></li>
+      <li>财政部会计司等《关于增值税电子专用发票电子化管理与操作有关问题的答问》——电子凭证归档四条件、发票代码号码查重、建立发票数据库防重复入账。<a href="https://m.mof.gov.cn/zcjd/202102/t20210205_3654880.htm">财政部链接</a></li>
+      <li>财政部《关于推广应用电子凭证会计数据标准的通知》——XML/OFD/PDF 内嵌数据标准与全流程无纸化处理路径。<a href="https://www.mof.gov.cn/jrttts/202505/t20250521_3964264.htm">财政部链接</a></li>
+      <li>进项发票管理业界实践：多源采集、智能验真、去重、合规校验、对接 ERP/报销系统的产品范式参考。<a href="https://web.baiwang.com/product/input-invoice.html">百望进项发票管理</a></li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">财务发票回流管理系统 · 方案蓝图与原型设计（V1.0 含发票小助手设计）　｜　口径已全部确认，可进入数据库设计与接口规格阶段。</div>
+</footer>
+
+</body>
+</html>
