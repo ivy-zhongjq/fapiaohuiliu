@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>发票回流管理系统 · 高保真交互原型</title>
+<link rel="stylesheet" href="styles.css?v=20261229c">
+</head>
+<body data-page="dashboard">
+<div class="app">
+  <aside class="app-nav" id="app-nav">
+    <div class="brand">
+      <span class="brand-mark"><i data-icon="receipt-text"></i></span>
+      <div class="brand-txt">
+        <strong>发票回流管理系统</strong>
+        <span>财务 · 应付 / 费用 / 预付</span>
+      </div>
+    </div>
+    <nav class="nav-list" id="nav-list">
+      <button class="nav-item" data-nav="dashboard"><span class="nav-ic"><i data-icon="layout-dashboard"></i></span>财务工作台</button>
+      <button class="nav-item" data-nav="pool"><span class="nav-ic"><i data-icon="receipt-text"></i></span>统一发票池</button>
+      <button class="nav-item" data-nav="ledger"><span class="nav-ic"><i data-icon="bell"></i></span>预付催收台账</button>
+      <button class="nav-item" data-nav="submit"><span class="nav-ic"><i data-icon="file-up"></i></span>员工提单配票</button>
+      <button class="nav-item" data-nav="review"><span class="nav-ic"><i data-icon="clipboard-check"></i></span>财务审核台</button>
+      <button class="nav-item" data-nav="match"><span class="nav-ic"><i data-icon="scale"></i></span>月结匹配台</button>
+      <button class="nav-item" data-nav="alert"><span class="nav-ic"><i data-icon="shield-alert"></i></span>预警与配置</button>
+      <button class="nav-item" data-nav="assistant"><span class="nav-ic"><i data-icon="bot"></i></span>发票小助手</button>
+    </nav>
+    <div class="nav-foot">
+      <span class="chip chip-gray">V1.0 · 内网部署</span>
+      <span class="chip chip-gray">演示数据 · 2026-12-19</span>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <header class="app-topbar">
+      <div class="tb-title">
+        <h1 id="page-title">财务工作台看板</h1>
+        <p id="page-sub">财务主管 / 应付会计 · 关键指标、待办、账龄与异常预警</p>
+      </div>
+      <div class="tb-actions">
+        <button class="tb-chip" data-nav-jump="ledger" title="逾期与临期待办"><i data-icon="bell"></i>待办 <b>15</b></button>
+        <button class="tb-chip" data-nav-jump="pool" title="在途票据"><i data-icon="inbox"></i>在途票 <b>23</b></button>
+        <span class="tb-chip tb-chip-static"><i data-icon="users"></i>财务主管 · 演示</span>
+        <span class="tb-chip tb-chip-static"><i data-icon="calendar"></i>2026-12-19</span>
+        <span id="tb-extra"></span>
+      </div>
+    </header>
+    <main id="view-root" class="app-content" aria-live="polite"></main>
+  </div>
+</div>
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+<div id="boot-log" style="display:none;position:fixed;bottom:0;left:0;right:0;max-height:140px;overflow:auto;background:#C0453C;color:#fff;font:11px/1.6 monospace;padding:8px 12px;z-index:999;white-space:pre-wrap"></div>
+
+<script>
+/* 启动诊断：任何脚本错误直接显示在页面底部调试条（仅出错时可见） */
+window.__bootErrs = [];
+function __renderBootErr() {
+  var el = document.getElementById('boot-log');
+  if (el && window.__bootErrs.length) { el.textContent = window.__bootErrs.join('\n---\n'); el.style.display = 'block'; }
+}
+window.addEventListener('error', function (e) {
+  window.__bootErrs.push('ERROR: ' + e.message + ' @ ' + (e.filename || '?') + ':' + (e.lineno || '?'));
+  __renderBootErr();
+});
+window.addEventListener('unhandledrejection', function (e) {
+  var r = e.reason && (e.reason.stack || e.reason.message) || String(e.reason);
+  window.__bootErrs.push('REJECTION: ' + r);
+  __renderBootErr();
+});
+</script>
+<script src="icons.js?v=20261229c" defer></script>
+<script src="mock.js?v=20261229c" defer></script>
+<script src="api.js?v=20261229c" defer></script>
+<script src="views-a.js?v=20261229c" defer></script>
+<script src="views-b.js?v=20261229c" defer></script>
+<script src="app.js?v=20261229c" defer></script>
+</body>
+</html>
